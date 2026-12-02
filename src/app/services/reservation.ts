@@ -27,4 +27,7 @@ export class ReservationService {
     `${this.api}/calendar/${equipmentId}?year=${year}&month=${month}`
   );
 }
+remove(id: number) {
+  return this.http.delete<any>(`${this.api}/${id}`);
+}
 }

@@ -1,6 +1,11 @@
 <div class="page">
-  <h1>Mes réservations</h1>
-  <p class="sub">{{ list().length }} réservation(s)</p>
+  <div class="top">
+    <div>
+      <h1>Mes réservations</h1>
+      <p class="sub">{{ list().length }} réservation(s)</p>
+    </div>
+    <button class="btn-small" (click)="exportPdf()">📄 Exporter PDF</button>
+  </div>
 
   @if (list().length === 0) {
     <div class="empty">Vous n'avez aucune réservation pour le moment 📭</div>
@@ -8,7 +13,7 @@
 
   <div class="list">
     @for (r of list(); track r.id) {
-      <div class="item">
+      <div class="item" [class.off]="r.status === 'cancelled'">
         <div>
           <h3>{{ r.equipment_name }}</h3>
           <p>📅 {{ r.start_date.slice(0, 10) }} → {{ r.end_date.slice(0, 10) }}</p>
@@ -18,8 +23,10 @@
             {{ r.status === 'active' ? 'Active' : 'Annulée' }}
           </span>
           @if (r.status === 'active') {
-            <button class="small danger" (click)="cancel(r)">Annuler</button>
+            <button class="btn-small" (click)="ticket(r)">🎫 Ticket</button>
+            <button class="btn-small btn-warn" (click)="cancel(r)">Annuler</button>
           }
+          <button class="btn-small btn-danger" (click)="remove(r)">🗑️</button>
         </div>
       </div>
     }

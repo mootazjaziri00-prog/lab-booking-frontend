@@ -5,13 +5,13 @@ import { Register } from './pages/register/register';
 import { Profile } from './pages/profile/profile';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Equipment } from './pages/equipment/equipment';
-import { authGuard } from './guards/auth-guard';
-import { Admin } from './pages/admin/admin';
-import { adminGuard } from './guards/admin-guard';
+import { EquipmentForm } from './pages/equipment-form/equipment-form';
 import { Reservations } from './pages/reservations/reservations';
 import { Calendar } from './pages/calendar/calendar';
-
-
+import { Admin } from './pages/admin/admin';
+import { authGuard } from './guards/auth-guard';
+import { adminGuard } from './guards/admin-guard';
+import { NotFound } from './pages/not-found/not-found';
 
 
 
@@ -22,8 +22,10 @@ export const routes: Routes = [
   { path: 'profile', component: Profile, canActivate: [authGuard] },
   { path: 'dashboard', component: Dashboard, canActivate: [authGuard] },
   { path: 'equipment', component: Equipment, canActivate: [authGuard] },
-  { path: 'admin', component: Admin, canActivate: [authGuard, adminGuard] },
+  { path: 'equipment/new', component: EquipmentForm, canActivate: [authGuard, adminGuard] },
+  { path: 'equipment/:id/edit', component: EquipmentForm, canActivate: [authGuard, adminGuard] },
   { path: 'reservations', component: Reservations, canActivate: [authGuard] },
   { path: 'calendar', component: Calendar, canActivate: [authGuard] },
-
+  { path: 'admin', component: Admin, canActivate: [authGuard, adminGuard] },
+  { path: '**', component: NotFound },
 ];

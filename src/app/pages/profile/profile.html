@@ -1,15 +1,20 @@
-<div class="box">
-  <h2>Mon profil</h2>
+<div class="wrap">
+  <div class="profile-card">
+    @if (user()) {
+      <div class="big-avatar">{{ user().name.charAt(0).toUpperCase() }}</div>
+      <h2>{{ user().name }}</h2>
+      <span class="role-badge">{{ user().role === 'admin' ? 'Administrateur' : 'Étudiant' }}</span>
 
-  @if (user()) {
-    <p><b>Nom :</b> {{ user().name }}</p>
-    <p><b>Email :</b> {{ user().email }}</p>
-    <p><b>Rôle :</b> {{ user().role }}</p>
-  }
+      <div class="rows">
+        <div><span>Email</span><b>{{ user().email }}</b></div>
+        <div><span>Inscrit le</span><b>{{ user().created_at.slice(0, 10) }}</b></div>
+      </div>
+    }
 
-  @if (error()) {
-    <p class="error">{{ error() }}</p>
-  }
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
 
-  <button (click)="logout()">Se déconnecter</button>
+    <button class="btn-small btn-danger" (click)="logout()">Se déconnecter</button>
+  </div>
 </div>

@@ -61,7 +61,7 @@ select {
 @media (max-width: 900px) {
   .wrap { grid-template-columns: 1fr; }
 }
-.reserve { display: block; width: 100%; margin-top: 12px; padding: 9px; font-size: 14px; }
+
 
 .modal-bg {
   position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45);
@@ -78,3 +78,15 @@ select {
 .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
 .cancel { background: #9ca3af; }
 .cancel:hover:not(:disabled) { background: #6b7280; }
+.card { display: flex; flex-direction: column; }
+.info { display: flex; flex-direction: column; flex: 1; }
+.info .status { align-self: flex-start; }
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}

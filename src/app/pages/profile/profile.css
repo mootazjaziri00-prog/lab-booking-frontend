@@ -1,0 +1,44 @@
+.wrap { padding: 40px 32px; display: flex; justify-content: center; }
+
+.profile-card {
+  background: var(--card);
+  padding: 32px;
+  border-radius: 18px;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.big-avatar {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  margin: 0 auto 12px;
+  background: linear-gradient(135deg, #2563eb, #60a5fa);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 34px;
+  font-weight: 700;
+}
+
+h2 { margin: 0 0 6px; color: var(--heading); }
+
+.role-badge {
+  background: #dbeafe;
+  color: #1d4ed8;
+  padding: 3px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rows { margin: 22px 0; text-align: left; }
+.rows div {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.rows span { color: var(--muted); }

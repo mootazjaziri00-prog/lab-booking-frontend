@@ -17,31 +17,61 @@
 
 @if (auth.isLoggedIn()) {
   <div class="layout">
-    <aside class="sidebar">
+    <aside class="sidebar" [class.open]="menuOpen()">
       <div class="brand">
         <span class="brand-icon">L</span>
         <span class="brand-name">Lab Booking</span>
       </div>
 
       <p class="menu-title">MENU</p>
-      <nav class="menu">
+      <nav class="menu" (click)="menuOpen.set(false)">
         <a routerLink="/dashboard" routerLinkActive="active">📊 Dashboard</a>
         <a routerLink="/profile" routerLinkActive="active">👤 Profil</a>
         <a routerLink="/equipment" routerLinkActive="active">🔬 Équipements</a>
         @if (auth.isAdmin()) {
-  <a routerLink="/admin" routerLinkActive="active">👑 Administration</a>
-  <a routerLink="/reservations" routerLinkActive="active">📅 Mes réservations</a>
-  <a routerLink="/calendar" routerLinkActive="active">🗓️ Calendrier</a>
-}
+          <a routerLink="/admin" routerLinkActive="active">👑 Administration</a>
+        }
+        <a routerLink="/reservations" routerLinkActive="active">📅 Mes réservations</a>
+        <a routerLink="/calendar" routerLinkActive="active">🗓️ Calendrier</a>
       </nav>
 
       <a href="#" class="logout" (click)="logout($event)">🚪 Déconnexion</a>
     </aside>
 
+    @if (menuOpen()) {
+      <div class="backdrop" (click)="menuOpen.set(false)"></div>
+    }
+
     <main class="content">
+      <header class="topbar">
+        <button class="burger" (click)="menuOpen.set(!menuOpen())">☰</button>
+        <span class="topbar-title">Plateforme de réservation</span>
+        <div class="topbar-user">
+          <div class="avatar">{{ user?.name?.charAt(0)?.toUpperCase() }}</div>
+          <div class="who">
+            <b>{{ user?.name }}</b>
+            <small>{{ user?.role === 'admin' ? 'Administrateur' : 'Étudiant' }}</small>
+          </div>
+        </div>
+      </header>
+
       <router-outlet />
     </main>
   </div>
 } @else {
   <router-outlet />
+}
+
+@if (confirm.open()) {
+  <div class="confirm-bg" (click)="confirm.no()">
+    <div class="confirm" (click)="$event.stopPropagation()">
+      <div class="confirm-icon">⚠️</div>
+      <h3>Confirmation</h3>
+      <p>{{ confirm.message() }}</p>
+      <div class="confirm-actions">
+        <button class="c-no" (click)="confirm.no()">Annuler</button>
+        <button class="c-yes" (click)="confirm.yes()">Supprimer</button>
+      </div>
+    </div>
+  </div>
 }

@@ -47,6 +47,32 @@
 .num { display: block; font-size: 26px; font-weight: 700; color: var(--heading); }
 .label { color: var(--muted); font-size: 13px; }
 
+.hero-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; margin-bottom: 20px; }
+.next-card {
+  background: linear-gradient(135deg, #0f1b4d, #2563eb);
+  color: #fff;
+  padding: 22px;
+  border-radius: 16px;
+}
+.next-card h3 { margin: 10px 0 4px; }
+.next-card .big { font-size: 30px; font-weight: 700; margin: 0 0 4px; }
+.next-card small, .muted-w { opacity: 0.85; color: #fff; }
+.tag {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+}
+.last-card {
+  background: var(--card);
+  padding: 22px;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+.last-card h3 { margin: 10px 0 4px; color: var(--heading); }
+.tag2 {
+  background: #dbeafe; color: #1d4ed8;
+  padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+}
+
 .badge {
   background: #dbeafe; color: #1d4ed8;
   padding: 2px 10px; border-radius: 20px; font-size: 13px; font-weight: 600;
@@ -57,6 +83,14 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
 }
 .panel h2 { margin: 0 0 12px; color: var(--heading); }
+.panel-head { display: flex; justify-content: space-between; align-items: center; }
+.muted { color: var(--muted); }
+
+.res-row {
+  display: flex; justify-content: space-between; padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.res-row span { color: var(--muted); font-size: 14px; }
 
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; }
@@ -64,14 +98,7 @@ th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border)
 th { color: var(--muted); font-size: 13px; }
 
 .actions { display: flex; gap: 8px; align-items: center; }
-.small { width: auto; padding: 6px 12px; font-size: 13px; margin-top: 0; }
-.danger { background: #dc2626; }
-.danger:hover:not(:disabled) { background: #b91c1c; }
 
-.panel-head { display: flex; justify-content: space-between; align-items: center; }
-.muted { color: var(--muted); }
-.res-row {
-  display: flex; justify-content: space-between; padding: 10px 0;
-  border-bottom: 1px solid var(--border);
+@media (max-width: 800px) {
+  .hero-row { grid-template-columns: 1fr; }
 }
-.res-row span { color: var(--muted); font-size: 14px; }

@@ -1,11 +1,14 @@
 import { Component, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { EquipmentService } from '../../services/equipment';
 import { ReservationService } from '../../services/reservation';
 import { ToastService } from '../../services/toast';
+import { AuthService } from '../../services/auth';
+import { ConfirmService } from '../../services/confirm';
 
 @Component({
   selector: 'app-equipment',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './equipment.html',
   styleUrl: './equipment.css',
 })
@@ -25,6 +28,12 @@ export class Equipment implements OnInit {
   page = 1;
   limit = 6;
 
+  selected = signal<any>(null);
+  booked = signal<any[]>([]);
+  startDate = '';
+  endDate = '';
+  today = new Date().toISOString().slice(0, 10);
+
   private timer: any;
 
   categoryLabels: Record<string, string> = {
@@ -35,16 +44,17 @@ export class Equipment implements OnInit {
   };
 
   constructor(
-  private svc: EquipmentService,
-  private resSvc: ReservationService,
-  private toast: ToastService
-) {}
+    private svc: EquipmentService,
+    private resSvc: ReservationService,
+    private toast: ToastService,
+    private confirm: ConfirmService,
+    public auth: AuthService
+  ) {}
 
   ngOnInit() {
-    this.svc.filters().subscribe((f) => this.filters.set(f));
+    this.svc.filters().subscribe((f: any) => this.filters.set(f));
     this.load();
   }
-  
 
   load() {
     this.svc
@@ -59,7 +69,7 @@ export class Equipment implements OnInit {
         page: this.page,
         limit: this.limit,
       })
-      .subscribe((res) => {
+      .subscribe((res: any) => {
         this.items.set(res.data);
         this.total.set(res.total);
         this.totalPages.set(res.totalPages);
@@ -122,41 +132,52 @@ export class Equipment implements OnInit {
     this.page = 1;
     this.load();
   }
-  selected = signal<any>(null);
-booked = signal<any[]>([]);
-startDate = '';
-endDate = '';
-today = new Date().toISOString().slice(0, 10);
-
-openBooking(e: any) {
-  this.selected.set(e);
-  this.startDate = '';
-  this.endDate = '';
-  this.booked.set([]);
-  this.resSvc.forEquipment(e.id).subscribe((r) => this.booked.set(r));
-}
-
-closeBooking() {
-  this.selected.set(null);
-}
-
-confirmBooking() {
-  if (!this.startDate || !this.endDate) {
-    this.toast.show('Choisissez les dates', 'error');
-    return;
+  
+  imageUrl(name: string) {
+    return this.svc.imageUrl(name);
   }
-  this.resSvc
-    .create({
-      equipment_id: this.selected().id,
-      start_date: this.startDate,
-      end_date: this.endDate,
-    })
-    .subscribe({
-      next: () => {
-        this.toast.show('Réservation confirmée ✅');
-        this.closeBooking();
-      },
-      error: (err) => this.toast.show(err.error?.message || 'Erreur', 'error'),
+
+  remove(e: any) {
+    this.confirm.ask(`Supprimer « ${e.name} » définitivement ?`, () => {
+      this.svc.remove(e.id).subscribe({
+        next: () => {
+          this.toast.show('Équipement supprimé');
+          this.load();
+        },
+        error: (err: any) => this.toast.show(err.error?.message || 'Erreur', 'error'),
+      });
     });
-}
+  }
+
+  openBooking(e: any) {
+    this.selected.set(e);
+    this.startDate = '';
+    this.endDate = '';
+    this.booked.set([]);
+    this.resSvc.forEquipment(e.id).subscribe((r: any) => this.booked.set(r));
+  }
+
+  closeBooking() {
+    this.selected.set(null);
+  }
+
+  confirmBooking() {
+    if (!this.startDate || !this.endDate) {
+      this.toast.show('Choisissez les dates', 'error');
+      return;
+    }
+    this.resSvc
+      .create({
+        equipment_id: this.selected().id,
+        start_date: this.startDate,
+        end_date: this.endDate,
+      })
+      .subscribe({
+        next: () => {
+          this.toast.show('Réservation confirmée ✅');
+          this.closeBooking();
+        },
+        error: (err: any) => this.toast.show(err.error?.message || 'Erreur', 'error'),
+      });
+  }
 }

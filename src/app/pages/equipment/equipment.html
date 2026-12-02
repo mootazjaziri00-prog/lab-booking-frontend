@@ -1,6 +1,13 @@
 <div class="page">
-  <h1>Équipements</h1>
-  <p class="sub">{{ total() }} équipement(s) trouvé(s)</p>
+  <div class="head">
+    <div>
+      <h1>Équipements</h1>
+      <p class="sub">{{ total() }} équipement(s) trouvé(s)</p>
+    </div>
+    @if (auth.isAdmin()) {
+      <a routerLink="/equipment/new" class="btn-add">+ Ajouter</a>
+    }
+  </div>
 
   <div class="wrap">
     <aside class="filters">
@@ -34,10 +41,10 @@
       }
 
       <h4>Disponibilité</h4>
-      <select (change)="setAvailable($any($event.target).value)" [value]="available">
-        <option value="">Tous</option>
-        <option value="1">Disponible</option>
-        <option value="0">Réservé</option>
+      <select (change)="setAvailable($any($event.target).value)">
+        <option value="" [selected]="available === ''">Tous</option>
+        <option value="1" [selected]="available === '1'">Disponible</option>
+        <option value="0" [selected]="available === '0'">Réservé</option>
       </select>
     </aside>
 
@@ -67,7 +74,11 @@
         @for (e of items(); track e.id) {
           <div class="card">
             <div class="thumb">
-              {{ e.category === 'camera' ? '📷' : e.category === 'printer3d' ? '🖨️' : e.category === 'labkit' ? '🔬' : '💻' }}
+              @if (e.image) {
+                <img [src]="imageUrl(e.image)" [alt]="e.name" />
+              } @else {
+                {{ e.category === 'camera' ? '📷' : e.category === 'printer3d' ? '🖨️' : e.category === 'labkit' ? '🔬' : '💻' }}
+              }
             </div>
             <div class="info">
               <h3>{{ e.name }}</h3>
@@ -76,7 +87,13 @@
               <span class="status" [class.busy]="!e.available">
                 {{ e.available ? 'Disponible' : 'Réservé' }}
               </span>
-              <button class="reserve" (click)="openBooking(e)">Réserver</button>
+           <div class="actions-row">
+  <button class="btn-small" (click)="openBooking(e)">📅 Réserver</button>
+  @if (auth.isAdmin()) {
+    <a [routerLink]="['/equipment', e.id, 'edit']" class="btn-link">✏️ Modifier</a>
+    <button class="btn-small btn-danger" (click)="remove(e)">🗑️</button>
+  }
+</div>
             </div>
           </div>
         }
@@ -94,6 +111,7 @@
     </section>
   </div>
 </div>
+
 @if (selected()) {
   <div class="modal-bg" (click)="closeBooking()">
     <div class="modal" (click)="$event.stopPropagation()">

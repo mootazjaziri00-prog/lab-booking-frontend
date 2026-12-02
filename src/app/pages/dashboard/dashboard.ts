@@ -2,6 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { ToastService } from '../../services/toast';
+import { ConfirmService } from '../../services/confirm';
 
 @Component({
   selector: 'app-dashboard',
@@ -16,10 +17,18 @@ export class Dashboard implements OnInit {
   users = signal<any[]>([]);
   activeCount = signal(0);
   availableCount = signal(0);
+  totalCount = signal(0);
   upcoming = signal<any[]>([]);
+  nextRes = signal<any>(null);
+  lastRes = signal<any>(null);
+  countdown = signal('');
   error = signal('');
 
-  constructor(private http: HttpClient, private toast: ToastService) {}
+  constructor(
+    private http: HttpClient,
+    private toast: ToastService,
+    private confirm: ConfirmService
+  ) {}
 
   ngOnInit() {
     this.http.get<any>(`${this.api}/users/me`).subscribe({
@@ -33,7 +42,25 @@ export class Dashboard implements OnInit {
     this.http.get<any[]>(`${this.api}/reservations/mine`).subscribe((list) => {
       const active = list.filter((r) => r.status === 'active');
       this.activeCount.set(active.length);
+      this.totalCount.set(list.length);
       this.upcoming.set(active.slice(0, 3));
+
+      const today = new Date().toISOString().slice(0, 10);
+      const future = active
+        .filter((r) => r.end_date.slice(0, 10) >= today)
+        .sort((a, b) => a.start_date.localeCompare(b.start_date));
+      const next = future[0] ?? null;
+      this.nextRes.set(next);
+
+      if (next) {
+        const start = next.start_date.slice(0, 10);
+        const diff = Math.round(
+          (new Date(start).getTime() - new Date(today).getTime()) / 86400000
+        );
+        this.countdown.set(diff > 0 ? `Dans ${diff} jour${diff > 1 ? 's' : ''}` : 'En cours');
+      }
+
+      this.lastRes.set([...list].sort((a, b) => b.id - a.id)[0] ?? null);
     });
 
     this.http
@@ -60,13 +87,14 @@ export class Dashboard implements OnInit {
   }
 
   remove(u: any) {
-    if (!confirm(`Supprimer ${u.name} ?`)) return;
-    this.http.delete(`${this.api}/users/${u.id}`).subscribe({
-      next: () => {
-        this.toast.show('Utilisateur supprimé');
-        this.loadUsers();
-      },
-      error: (err) => this.toast.show(err.error?.message || 'Erreur', 'error'),
+    this.confirm.ask(`Supprimer l'utilisateur « ${u.name} » ?`, () => {
+      this.http.delete(`${this.api}/users/${u.id}`).subscribe({
+        next: () => {
+          this.toast.show('Utilisateur supprimé');
+          this.loadUsers();
+        },
+        error: (err) => this.toast.show(err.error?.message || 'Erreur', 'error'),
+      });
     });
   }
 }

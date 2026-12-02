@@ -1,0 +1,50 @@
+<div class="page">
+  <a routerLink="/equipment">← Retour</a>
+  <div class="card">
+    <h1>{{ id ? 'Modifier' : 'Ajouter' }} un équipement</h1>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>Nom *</label>
+      <input type="text" formControlName="name" placeholder="Ex: Caméra Canon" />
+      @if (form.controls.name.touched && form.controls.name.invalid) {
+        <small>Nom obligatoire (min 2 caractères)</small>
+      }
+
+      <label>Description</label>
+      <input type="text" formControlName="description" />
+
+      <label>Catégorie *</label>
+      <select formControlName="category">
+        <option value="">-- Choisir --</option>
+        @for (c of categories; track c.value) {
+          <option [value]="c.value">{{ c.label }}</option>
+        }
+      </select>
+
+      <div class="two">
+        <div>
+          <label>Marque</label>
+          <input type="text" formControlName="brand" />
+        </div>
+        <div>
+          <label>Lieu</label>
+          <input type="text" formControlName="location" />
+        </div>
+      </div>
+
+      <label class="check">
+        <input type="checkbox" formControlName="available" /> Disponible
+      </label>
+
+      <label>Image (max 3 Mo)</label>
+      <input type="file" accept="image/*" (change)="onFile($event)" />
+      @if (preview()) {
+        <img class="preview" [src]="preview()" alt="aperçu" />
+      }
+
+      <button type="submit" [disabled]="form.invalid">
+        {{ id ? 'Enregistrer' : 'Ajouter' }}
+      </button>
+    </form>
+  </div>
+</div>
